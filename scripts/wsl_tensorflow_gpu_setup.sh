@@ -44,6 +44,9 @@ pip install "tensorflow[and-cuda]>=2.16.0"
 echo "=== Other dependencies (no duplicate tensorflow line) ==="
 pip install -r requirements-gpu-wsl.txt
 
+echo "=== PyTorch (CPU-only; avoids CUDA 13 wheels clashing with TensorFlow CUDA 12) ==="
+pip install "torch>=2.1.0" --index-url https://download.pytorch.org/whl/cpu
+
 echo "=== Verify GPU ==="
 python <<'PY'
 import tensorflow as tf

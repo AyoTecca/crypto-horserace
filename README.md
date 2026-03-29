@@ -110,6 +110,15 @@ python main.py
 
 See script header and `.gitattributes` (LF for `*.sh`) if line-ending errors appear on Windows.
 
+**If `GPUs []` after setup:** The default `pip install torch` pulls **CUDA 13** wheels that clash with TensorFlow’s **CUDA 12** pip libraries. The setup script installs **CPU-only PyTorch** (FinBERT does not need a GPU here). If you already ran an older script version, remove the venv and reinstall:
+
+```bash
+rm -rf .venv-wsl
+./scripts/wsl_tensorflow_gpu_setup.sh
+```
+
+Or manually: `pip install "torch>=2.1.0" --index-url https://download.pytorch.org/whl/cpu` after TensorFlow, and uninstall conflicting `nvidia-*` CUDA 13 packages if pip still reports errors (cleanest is a fresh venv).
+
 ## Google Colab
 
 There is no bundled notebook. Zip or clone the repo into Colab’s runtime, `pip install -r requirements.txt`, enable a **GPU** runtime, set secrets as environment variables, and run `main.py` (or import and call smaller pieces). Mount Drive if you want persistent `data/` and `results/`.
