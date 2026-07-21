@@ -537,12 +537,20 @@ def sensitivity_perturbation_metrics(
     n = min(len(y_true), len(y_pred_clean), len(y_pred_perturbed))
     if n == 0:
         return None
-    clean_rmse = rmse(y_true[:n], y_pred_clean[:n])
-    pert_rmse = rmse(y_true[:n], y_pred_perturbed[:n])
+    yt = y_true[:n]
+    yc = y_pred_clean[:n]
+    yp = y_pred_perturbed[:n]
+    clean_rmse = rmse(yt, yc)
+    pert_rmse = rmse(yt, yp)
+    clean_doc = directional_accuracy(yt, yc)
+    pert_doc = directional_accuracy(yt, yp)
     return {
         "Model": model_name,
         "Scenario": label,
         "Clean_RMSE": clean_rmse,
         "Perturbed_RMSE": pert_rmse,
         "Delta_RMSE": pert_rmse - clean_rmse,
+        "Clean_DoC": clean_doc,
+        "Perturbed_DoC": pert_doc,
+        "Delta_DoC": pert_doc - clean_doc,
     }

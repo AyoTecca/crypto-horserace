@@ -42,7 +42,7 @@ from config import (
     TRANSACTION_COST_BPS, MC_DROPOUT_PASSES, MC_INTERVAL_ALPHA,
     SENSITIVITY_MISSING_RATES, SENSITIVITY_NOISE_STD_RATES,
     REPRO_SEEDS, WALKFORWARD_MIN_TRAIN, WALKFORWARD_STEP,
-    USE_POOLED_DL_TRAINING,
+    USE_POOLED_DL_TRAINING, SEED,
 )
 
 # ── Phase 1 imports ──
@@ -421,16 +421,17 @@ def main():
 
             # Sensitivity (missingness + noise on test windows)
             sens_rows = []
+            rng = np.random.default_rng(SEED)
             for mr in SENSITIVITY_MISSING_RATES:
                 Xp = X_test.copy()
-                mask = np.random.rand(*Xp.shape) < mr
+                mask = rng.random(Xp.shape) < mr
                 Xp[mask] = 0.0
                 yp = pipeline["tgt_scaler"].inverse_transform(model.predict(Xp, verbose=0)).flatten()
                 row = sensitivity_perturbation_metrics("CNN-BiLSTM-Attn", y_actual, dl_result["predictions"], yp, f"missing_{mr:.2f}")
                 if row:
                     sens_rows.append(row)
             for nr in SENSITIVITY_NOISE_STD_RATES:
-                Xp = X_test + np.random.normal(0, nr, size=X_test.shape)
+                Xp = X_test + rng.normal(0, nr, size=X_test.shape)
                 yp = pipeline["tgt_scaler"].inverse_transform(model.predict(Xp, verbose=0)).flatten()
                 row = sensitivity_perturbation_metrics("CNN-BiLSTM-Attn", y_actual, dl_result["predictions"], yp, f"noise_{nr:.2f}")
                 if row:
